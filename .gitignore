@@ -19,3 +19,7 @@ Thumbs.db
 *.aab
 *.dmg
 *.app/
+
+# Python bytecode from tools/asset_gen
+__pycache__/
+*.pyc
