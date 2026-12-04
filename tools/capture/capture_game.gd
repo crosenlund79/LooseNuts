@@ -130,6 +130,7 @@ func _stage_deliver() -> void:
 	m1.car = v
 	v.set_driver(m1)
 	m1.visual.visible = false
+	m1._set_collisions(false)       # as enter_car() does
 	m1.state = Mechanic.State.DRIVING
 	m1.input.override = InputFrame.new()
 	m1.input.override.throttle = 1.0
