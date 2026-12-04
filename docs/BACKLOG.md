@@ -16,3 +16,4 @@ Record only observations found during approved work. An item here is **not** per
 | 2026-12-04 | The analysis bay sits on the straight line between intake and lift, so a car parked there forces the next car to drive round it, and parked cars cannot be pushed. That congestion may be fun or annoying; check it in playtests. | First playable |
 | 2026-12-04 | `get_stack()` line numbers in test failures only work in debug runs (fine for the editor binary). | First playable tests |
 | 2026-12-04 | Test framework still undecided (GUT vs GdUnit4); a minimal in-repo runner is used meanwhile. | First playable tests |
+| 2026-12-04 | The V001 diorama's oil puddle (`prop_puddle.glb`) is missing most of its top surface (too thin for its marching-cubes grid), so it mostly shows as a dark outline. The gameplay spills were regenerated thicker and flattened in-game; the V001 prop was left untouched. | First playable |

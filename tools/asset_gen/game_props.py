@@ -185,13 +185,15 @@ def caddy_bowl():
 def spill(seed):
     """Fresh oil spill, a flat irregular blob (no skid streak)."""
     rnd = random.Random(seed)
-    blobs = [ellipsoid(0.62, 0.03, 0.5, "oil")]
+    # Modelled 3x thicker than it should look, so marching cubes keeps a clean
+    # top surface; the game flattens it (OilSpills scales y by 1/3).
+    blobs = [ellipsoid(0.62, 0.09, 0.5, "oil")]
     for i in range(8):
         a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(0.3, 0.62)
-        blobs.append(ellipsoid(rnd.uniform(0.16, 0.3), 0.03, rnd.uniform(0.14, 0.26), "oil").at(math.cos(a) * r, 0, math.sin(a) * r * 0.8))
+        blobs.append(ellipsoid(rnd.uniform(0.16, 0.3), 0.09, rnd.uniform(0.14, 0.26), "oil").at(math.cos(a) * r, 0, math.sin(a) * r * 0.8))
     for i in range(6):
         a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(0.85, 1.05)
-        blobs.append(ellipsoid(0.055, 0.02, 0.045, "oil").at(math.cos(a) * r, 0, math.sin(a) * r * 0.8))
+        blobs.append(ellipsoid(0.055, 0.06, 0.045, "oil").at(math.cos(a) * r, 0, math.sin(a) * r * 0.8))
     geom = Inter(U(*blobs, k=0.12), halfspace((0, -1, 0), -0.001, ""))
     return Model(geom, ao=0.0)
 
@@ -236,8 +238,8 @@ def build_all(out, names=None):
         "drain_caddy": lambda p: save_nodes(p, [
             ("base", caddy_base(), (-0.42, -0.01, -0.42), (0.5, 1.12, 0.42), 0.007, (0, 0, 0), None),
             ("bowl", Model(caddy_bowl().geom.at(0, 0.95, 0), ao=0.4, ao_dist=0.04), (-0.34, 0.92, -0.34), (0.34, 1.73, 0.34), 0.006, (0, 0.95, 0), "base")]),
-        "spill_a": lambda p: save_nodes(p, [("spill", spill(21), (-1.2, -0.05, -1.0), (1.2, 0.05, 1.0), 0.012, (0, 0, 0), None)]),
-        "spill_b": lambda p: save_nodes(p, [("spill", spill(34), (-1.2, -0.05, -1.0), (1.2, 0.05, 1.0), 0.012, (0, 0, 0), None)]),
+        "spill_a": lambda p: save_nodes(p, [("spill", spill(21), (-1.2, -0.05, -1.0), (1.2, 0.22, 1.0), 0.01, (0, 0, 0), None)]),
+        "spill_b": lambda p: save_nodes(p, [("spill", spill(34), (-1.2, -0.05, -1.0), (1.2, 0.22, 1.0), 0.01, (0, 0, 0), None)]),
         "gate": lambda p: save_nodes(p, [
             ("post", gate_post(), (-0.3, -0.01, -0.3), (0.3, 1.25, 0.3), 0.008, (0, 0, 0), None),
             ("arm", Model(gate_arm().geom.at(0, 1.0, 0), gate_arm().paints, ao=0.4, ao_dist=0.04), (-0.52, 0.87, -0.13), (4.22, 1.13, 0.13), 0.008, (0, 1.0, 0), "post")]),

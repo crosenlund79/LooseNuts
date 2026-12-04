@@ -5,6 +5,7 @@ extends Node3D
 
 const RX := 0.9        # slippery ellipse (model space), scaled per spill
 const RZ := 0.72
+const FLATTEN := 0.33   # the mesh is modelled thick for clean meshing
 
 var spills: Array[Dictionary] = []
 var _models: Array[PackedScene] = []
@@ -34,7 +35,7 @@ func add_spill(pos: Vector3, rng: RandomNumberGenerator) -> Dictionary:
 	var scl := rng.randf_range(0.85, 1.1)
 	n.global_position = Vector3(pos.x, 0.006 + 0.002 * spills.size(), pos.z)
 	n.rotation.y = yaw
-	n.scale = Vector3(0.05, 1.0, 0.05)
+	n.scale = Vector3(0.05, FLATTEN, 0.05)
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).material_override = _oil
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -74,4 +75,4 @@ func _process(delta: float) -> void:
 			s["grow"] = minf(1.0, s["grow"] + delta / 0.5)
 			var u: float = 1.0 - pow(1.0 - s["grow"], 3.0)
 			var k: float = s["scale"] * u
-			(s["node"] as Node3D).scale = Vector3(k, 1.0, k)
+			(s["node"] as Node3D).scale = Vector3(k, FLATTEN, k)
