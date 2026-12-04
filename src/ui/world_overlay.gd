@@ -168,7 +168,8 @@ func _prompts(m: Mechanic, k: float) -> void:
 	var anchor := m.global_position + Vector3(0, 2.75, 0)
 	if m.state == Mechanic.State.DRIVING and m.car:
 		anchor = m.car.global_position + Vector3(0, 0.0, m.car.length * 0.5 + 0.9)
-	if m.state == Mechanic.State.ENTERING or m.state == Mechanic.State.EXITING:
+	# prompts only while the player is in control (not mid-hop, cheering or fallen)
+	if m.state not in [Mechanic.State.FREE, Mechanic.State.WORKING, Mechanic.State.DRIVING]:
 		return
 	var sp = _screen(anchor)
 	if sp == null:
