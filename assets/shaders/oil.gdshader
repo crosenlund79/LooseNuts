@@ -5,6 +5,11 @@ render_mode world_vertex_coords;
 // Glossy oil with a thin-film rainbow sheen and slow ripples.
 uniform vec3 base : source_color = vec3(0.025, 0.02, 0.035);
 uniform float sheen = 0.38;
+// Mirror-like by default (V001).  Gameplay spills use a duller setting so the
+// dark puddle reads against the floor instead of reflecting the bright room.
+uniform float gloss_roughness = 0.03;
+uniform float gloss_specular = 0.9;
+uniform float gloss_clearcoat = 1.0;
 varying vec3 wpos;
 
 void vertex() { wpos = VERTEX; }
@@ -21,10 +26,10 @@ void fragment() {
 	float mask = smoothstep(0.35, 0.75, h);
 	ALBEDO = base + film * sheen * 0.22 * mask;
 	EMISSION = film * sheen * 0.06 * mask;
-	ROUGHNESS = 0.03;
+	ROUGHNESS = gloss_roughness;
 	METALLIC = 0.1;
-	SPECULAR = 0.9;
+	SPECULAR = gloss_specular;
 	NORMAL_MAP = vec3(0.5 + (h - 0.5) * 0.15, 0.5 + (rip - 0.5) * 0.04, 1.0);
-	CLEARCOAT = 1.0;
+	CLEARCOAT = gloss_clearcoat;
 	CLEARCOAT_ROUGHNESS = 0.0;
 }

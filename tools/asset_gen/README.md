@@ -46,6 +46,18 @@ python3 vehicles.py ../../assets/models
 python3 props.py ../../assets/models
 ```
 
+First-playable gameplay props (lift with separate carriage, lift button, scanner and
+dock, analysis console, drain caddy, oil spills, exit-gate boom) and the two playable
+mechanics (`player_a`, `player_b`, with normal and knocked-out `face` / `face_ko` nodes):
+
+```bash
+python3 game_props.py ../../assets/models
+```
+
+```bash
+python3 characters.py ../../assets/models player_a player_b
+```
+
 A single prop can be rebuilt by name, e.g. `python3 props.py ../../assets/models lift`.
 Then open or re-import the project in Godot.
 

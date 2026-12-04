@@ -1,13 +1,13 @@
 ; Engine configuration file.
-; Loose Nuts — V001 "The Garage" visual prototype.
+; Loose Nuts — first playable prototype "The Oil Change" (V001 diorama: scenes/garage.tscn).
 
 config_version=5
 
 [application]
 
 config/name="Loose Nuts"
-config/description="V001 — The Garage. Pure visual prototype (no gameplay)."
-run/main_scene="res://scenes/garage.tscn"
+config/description="First playable prototype: The Oil Change (two-player couch co-op)."
+run/main_scene="res://scenes/game.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(0.105, 0.09, 0.12, 1)
 boot_splash/show_image=false

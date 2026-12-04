@@ -104,6 +104,9 @@ def head(v):
         geom = Sub(geom, cav, k=0.008, material="mouth")
         geom = U(geom, rbox(0.085, 0.022, 0.03, 0.008, "teeth").rot(0, 0, -8).at(0.012, 0.842, 0.172),
                  ellipsoid(0.03, 0.016, 0.04, "tongue").rot(0, 30, -20).at(0.062, 0.818, 0.19), k=0.0)
+    elif v["mouth"] == "smile":
+        cav = Inter(torus(0.06, 0.017, "", axis=2).at(0, 0.858, 0.195), halfspace((0, 1, 0), 0.842, ""))
+        geom = Sub(geom, cav, k=0.006, material="mouth")
     elif v["mouth"] == "o":
         cav = ellipsoid(0.045, 0.05, 0.05, "").at(0, 0.81, 0.19)
         geom = Sub(geom, cav, k=0.01, material="mouth")
@@ -196,6 +199,42 @@ VARIANTS = {
 }
 
 
+PLAYER_VARIANTS = {
+    # gameplay mechanics: a normal face plus a knocked-out face (X eyes, "o" mouth)
+    "player_a": dict(VARIANTS["mechanic_a"]),
+    "player_b": dict(VARIANTS["mechanic_b"], eyes="dot", mouth="smile", leg_extra=0.0,
+                     brow_in=-0.005, brow_out=0.01),
+}
+
+
+def build_player(name, out_path, h=0.0058, decimate=0.6):
+    """Like build(), but 'head' is an empty pivot with 'face' / 'face_ko' / 'cap'
+    children so the game can swap expressions."""
+    v = PLAYER_VARIANTS[name]
+    for side, sx in (("l", 1), ("r", -1)):
+        J["foot_" + side] = v3(sx * 0.105, 0.085, 0.0)
+    ko = dict(v, eyes="x", mouth="o")
+    gb = GlbBuilder(M)
+    print("building", name)
+
+    def add(node, model, bmin, bmax, hh, parent, pivot):
+        md = mesh_model(model, bmin, bmax, hh, decimate=decimate, name=node) if model else None
+        gb.add_node(node, md, pivot=pivot, parent=parent, parent_pivot=gb.pivot_of(parent) if parent else None)
+
+    hb = ((-0.27, 0.66, -0.26), (0.27, 1.22, 0.3))
+    add("hips", torso(v), (-0.36, 0.2, -0.32), (0.36, 0.82, 0.34), h * 1.2, None, J["hips"])
+    add("head", None, None, None, h, "hips", J["head"])
+    add("face", head(v), *hb, h, "head", J["head"])
+    add("face_ko", head(ko), *hb, h, "head", J["head"])
+    add("cap", cap(v), (-0.25, 0.95, -0.4), (0.25, 1.22, 0.4), h, "head", v3(0, 1.0, 0))
+    for s, side in ((1, "l"), (-1, "r")):
+        add(f"arm_upper_{side}", arm_upper(v, s), (s * 0.2 - 0.14, 0.4, -0.13), (s * 0.2 + 0.14, 0.75, 0.15), h * 0.8, "hips", J[f"arm_upper_{side}"])
+        add(f"arm_lower_{side}", arm_lower(v, s), (s * 0.27 - 0.13, 0.1, -0.12), (s * 0.27 + 0.13, 0.56, 0.22), h * 0.8, f"arm_upper_{side}", J[f"arm_lower_{side}"])
+        add(f"leg_{side}", leg(v, s), (s * 0.1 - 0.13, 0.03, -0.13), (s * 0.1 + 0.13, 0.43, 0.13), h, "hips", J[f"leg_{side}"])
+        add(f"foot_{side}", foot(v, s), (s * 0.105 - 0.11, -0.01, -0.11), (s * 0.105 + 0.11, 0.16, 0.2), h * 0.8, f"leg_{side}", J[f"foot_{side}"])
+    gb.save(out_path)
+
+
 def build(name, out_path, h=0.0055):
     v = VARIANTS[name]
     # cartoon-stretched legs (only used lying down)
@@ -227,4 +266,7 @@ if __name__ == "__main__":
     import sys, os
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     for n in (sys.argv[2:] or VARIANTS.keys()):
-        build(n, os.path.join(out, n + ".glb"))
+        if n in PLAYER_VARIANTS:
+            build_player(n, os.path.join(out, n + ".glb"))
+        else:
+            build(n, os.path.join(out, n + ".glb"))
