@@ -17,3 +17,7 @@ Record only observations found during approved work. An item here is **not** per
 | 2026-12-04 | `get_stack()` line numbers in test failures only work in debug runs (fine for the editor binary). | First playable tests |
 | 2026-12-04 | Test framework still undecided (GUT vs GdUnit4); a minimal in-repo runner is used meanwhile. | First playable tests |
 | 2026-12-04 | The V001 diorama's oil puddle (`prop_puddle.glb`) is missing most of its top surface (too thin for its marching-cubes grid), so it mostly shows as a dark outline. The gameplay spills were regenerated thicker and flattened in-game; the V001 prop was left untouched. | First playable |
+| 2026-12-05 | `main` still holds the starter template; all game work is on `claude/festive-heisenberg-xvv45c`. Merging (and a `backup-` tag first) needs the user's approval. | Reconciliation |
+| 2026-12-05 | The connected ElevenLabs API key has a separate 20,000-credit key quota, which was almost used up (35 left) on 2026-12-05, although the account had ~98,000 credits. Check the key quota before planning any generation. | Little Yellow Car |
+| 2026-12-05 | Suno downloads cost one download credit per song (14 left on 2026-12-05) and need the user's approval each time. Download each chosen track once and keep the converted OGG in the repo. | Little Yellow Car |
+| 2026-12-05 | The asset-override contract only covers PNG and OGG. Music from Suno arrives as MP3/WAV, so convert it to OGG Vorbis before packaging. Decide whether long music tracks should be overridable like other audio. | Little Yellow Car |

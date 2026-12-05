@@ -105,4 +105,6 @@ To see it, open `scenes/garage.tscn` in the editor and press F6.
 ### Development rules
 
 Read `CLAUDE.md`, `docs/GODOT_CLAUDE_GUIDELINES.md`, `docs/PROJECT_BRIEF.md` and
-`docs/DESIGN_WORKFLOW.md` before changing anything. Only the user approves objectives.
+`docs/DESIGN_WORKFLOW.md` before changing anything. The creative direction (travelling team, yellow company car,
+mission map, fictional manufacturers, retro-funk music, engine-audio method) is in
+`docs/DIRECTION.md` and `docs/audio/ENGINE_AUDIO.md`. Only the user approves objectives.
