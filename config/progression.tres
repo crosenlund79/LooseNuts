@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="ProgressionConfig" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://src/progression/progression_config.gd" id="1"]
+[ext_resource type="Script" path="res://src/progression/destination_def.gd" id="2"]
+[ext_resource type="Script" path="res://src/progression/vehicle_class_def.gd" id="3"]
+
+[sub_resource type="Resource" id="d0"]
+script = ExtResource("2")
+id = "rustys"
+display_name = "Rusty's Garage"
+stars_required = 0
+blurb = "A leaky tin shed at the end of the lane. Rusty swears the roof is load-bearing."
+building = "rustys"
+interior = "workshop_v1"
+interior_is_placeholder = true
+
+[sub_resource type="Resource" id="d1"]
+script = ExtResource("2")
+id = "downtown"
+display_name = "Downtown Motors"
+stars_required = 2
+blurb = "Busy city-centre workshop. Parking is a myth and the customers honk."
+building = "downtown"
+interior = "workshop_v1"
+interior_is_placeholder = true
+
+[sub_resource type="Resource" id="d2"]
+script = ExtResource("2")
+id = "pitstop"
+display_name = "Highway Pit Stop"
+stars_required = 5
+blurb = "Fuel, snacks and emergency oil changes for everyone in a hurry."
+building = "pitstop"
+interior = "workshop_v1"
+interior_is_placeholder = true
+
+[sub_resource type="Resource" id="d3"]
+script = ExtResource("2")
+id = "heritage"
+display_name = "Heritage Motors"
+stars_required = 8
+blurb = "Polished classics and owners who flinch at every spanner."
+building = "heritage"
+interior = "workshop_v1"
+interior_is_placeholder = true
+
+[sub_resource type="Resource" id="d4"]
+script = ExtResource("2")
+id = "turbo"
+display_name = "Turbo Works"
+stars_required = 11
+blurb = "Motorsport hangar. Everything is loud, fast and slightly on fire."
+building = "turbo"
+interior = "workshop_v1"
+interior_is_placeholder = true
+
+[sub_resource type="Resource" id="d5"]
+script = ExtResource("2")
+id = "million"
+display_name = "Million Dollar Motors"
+stars_required = 14
+blurb = "Gold door handles, velvet ropes and customers who never ask the price."
+building = "million"
+interior = "workshop_v1"
+interior_is_placeholder = true
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("3")
+id = "junkers"
+display_name = "Junkers"
+tier = 1
+stars_required = 0
+blurb = "Barely roadworthy rust buckets. Held together by hope and tape."
+car_kinds = PackedStringArray("bubble")
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("3")
+id = "everyday"
+display_name = "Everyday cars"
+tier = 2
+stars_required = 3
+blurb = "Ordinary family cars and hatchbacks."
+car_kinds = PackedStringArray()
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("3")
+id = "muscle"
+display_name = "Muscle cars"
+tier = 3
+stars_required = 6
+blurb = "Oversized engines, powerful V8s, very loud owners."
+car_kinds = PackedStringArray("coupe")
+
+[sub_resource type="Resource" id="c3"]
+script = ExtResource("3")
+id = "classics"
+display_name = "Classics"
+tier = 4
+stars_required = 9
+blurb = "Desirable vintage cars. Handle with gloves."
+car_kinds = PackedStringArray()
+
+[sub_resource type="Resource" id="c4"]
+script = ExtResource("3")
+id = "sports"
+display_name = "Sports cars"
+tier = 5
+stars_required = 12
+blurb = "High-performance machines that hate speed bumps."
+car_kinds = PackedStringArray()
+
+[sub_resource type="Resource" id="c5"]
+script = ExtResource("3")
+id = "hypercars"
+display_name = "Hypercars"
+tier = 6
+stars_required = 15
+blurb = "Spectacular hypercars. Don't even breathe on them."
+car_kinds = PackedStringArray()
+
+[resource]
+script = ExtResource("1")
+destinations = Array[ExtResource("2")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3"), SubResource("d4"), SubResource("d5")])
+vehicle_classes = Array[ExtResource("3")]([SubResource("c0"), SubResource("c1"), SubResource("c2"), SubResource("c3"), SubResource("c4"), SubResource("c5")])
+max_stars_per_job = 3

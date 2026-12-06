@@ -7,7 +7,8 @@ user approves turning any of this into a task (see [DESIGN_WORKFLOW.md](DESIGN_W
 Items marked **(proposal)** are Claude suggestions awaiting the user's decision.
 
 Sources: the user's commissions "V001 — The Garage" (2026-12-04), "First Playable — The Oil
-Change" (2026-12-04) and "The Little Yellow Car" (2026-12-05), plus clarifications in conversation.
+Change" (2026-12-04) and "The Little Yellow Car" (2026-12-05), the Phase 1 approval
+(2026-12-06), plus clarifications in conversation.
 
 ## Tone and look
 
@@ -26,7 +27,7 @@ Change" (2026-12-04) and "The Little Yellow Car" (2026-12-05), plus clarificatio
 - Throughout the campaign they travel in **the same little yellow company car**, however
   prestigious their customers become. It is **never replaced** by a more expensive company car.
 
-## The company car (the game's unofficial mascot)
+## The company car (the game's unofficial mascot; built 2026-12-06)
 
 A fictional, adorable interpretation of a vintage Italian two-cylinder city car (inspired by
 the classic Fiat 500, but not a copy of its design or branding).
@@ -38,57 +39,99 @@ the classic Fiat 500, but not a copy of its design or branding).
 - Charming, slightly worn appearance.
 - Distinctive little vintage engine sound: an air-cooled two-cylinder that is rattly, eager,
   mechanically expressive and endearing (method: [audio/ENGINE_AUDIO.md](audio/ENGINE_AUDIO.md)).
+  **Not generated yet** (ElevenLabs key quota); the car is silent until then.
+- Built as `assets/models/car_company.glb` + `src/vehicle/company_car.gd`: brass hex-nut badge,
+  chrome smile bumpers, roof rack with red toolbox, spare tyre and spanner, antenna bobble, duct
+  tape, rust and primer patches, a canvas patch on the roof and one mismatched primer wheel. It
+  drives on the map and is parked outside the workshop in rounds.
 
-## Mission map (direction, not built)
+## Mission map (Phase 1 foundation built 2026-12-06)
 
-- A charming **miniature 3D world**, not a conventional level-select menu.
+- A charming **miniature 3D world**, not a conventional level-select menu. **Built:** a
+  colourful island with one winding road, houses, trees, street lamps, clouds and sea.
 - The yellow car **physically drives** between customer locations along roads, with subtle
-  suspension movement, turning wheels and playful vehicle animation.
-- Controller-friendly navigation.
-- Star-based progression. The existing round already awards 0–3 stars (`RoundState`). The map
-  should reuse those stars rather than invent a second rating system.
-- **Independent selection** of garage (destination) and vehicle class.
-- Candidate destinations: small neighbourhood garages, residential neighbourhoods, industrial
-  workshops, countryside garages, classic-car specialists, motorsport facilities, luxury
-  dealerships, exclusive hypercar workshops.
+  suspension movement, turning wheels and playful vehicle animation. **Built.**
+- Controller-friendly navigation. **Built:** Left / Right drives, Up / Down picks the class.
+- Star-based progression reusing the round's 0–3 stars (`RoundState`). **Built** (see below).
+- **Independent selection** of garage (destination) and vehicle class. **Built.**
+- Destinations (user-suggested, built as map buildings): Rusty's Garage, Downtown Motors,
+  Highway Pit Stop, Heritage Motors, Turbo Works, Million Dollar Motors. **Every destination
+  temporarily reuses the first-playable workshop interior** and is labelled
+  "placeholder workshop" in the map and the round. Unique interiors are deferred.
+- Further candidate locations (not built): residential neighbourhoods, industrial workshops,
+  countryside garages.
 
-## Vehicle progression (direction, not built)
+### Progression rules (user-specified 2026-12-06; configurable in `config/progression.tres`)
 
-1. **Barely Roadworthy:** junkers and rust buckets.
-2. **Everyday Heroes:** ordinary family cars and hatchbacks.
-3. **American Muscle:** oversized engines and powerful V8s.
-4. **Timeless Classics:** desirable vintage cars.
-5. **Exotic Machinery:** high-performance sports cars.
-6. **Obscenely Expensive:** spectacular hypercars.
+- Each garage × vehicle-class combination keeps its own **best score and 0–3 stars**. Only an
+  improvement on that best adds progression stars (best-only, so replays can't farm stars).
+- Cumulative star thresholds — destinations: Rusty's Garage 0, Downtown Motors 2, Highway Pit
+  Stop 5, Heritage Motors 8, Turbo Works 11, Million Dollar Motors 14. Vehicle classes:
+  Junkers 0, Everyday cars 3, Muscle cars 6, Classics 9, Sports cars 12, Hypercars 15.
+- **Never blocked:** thresholds are checked at load. If a configuration would make something
+  unreachable (no free start, or more stars needed than the open jobs can give), the game
+  lowers the effective threshold and logs a warning instead of trapping the player.
+- A vehicle class **without real representative vehicles stays unavailable** ("No cars yet").
+  Today only Junkers (the round's bubble car) and Muscle cars (the hot-rod coupe) have cars.
 
-## Fictional automotive universe (direction, not built)
+## Vehicle progression
+
+1. **Barely Roadworthy (Junkers):** junkers and rust buckets. *Playable* (bubble car).
+2. **Everyday Heroes (Everyday cars):** ordinary family cars and hatchbacks. *No cars yet.*
+3. **American Muscle (Muscle cars):** oversized engines and powerful V8s. *Playable* (hot-rod coupe).
+4. **Timeless Classics (Classics):** desirable vintage cars. *No cars yet.*
+5. **Exotic Machinery (Sports cars):** high-performance sports cars. *No cars yet.*
+6. **Obscenely Expensive (Hypercars):** spectacular hypercars. *No cars yet.*
+
+A full vehicle catalogue (cars per brand and class) is deferred.
+
+## Fictional automotive universe (Phase 1: data and badges built 2026-12-06)
 
 Humorous fictional manufacturers that evoke familiar automotive personalities **without
 reproducing real designs, logos or branding**. Keep a possible commercial release in mind. Each
 manufacturer gets its own identity: characteristic proportions, colours, badge, model names and
 engine profile.
 
-Brainstorm candidates from the user (they may be improved):
+The user's **provisional** list (2026-12-06) is built as data in `src/brands/brand_catalog.gd`
+with an original badge each (`assets/graphics/brands/`, generated by
+`tools/asset_gen/graphics.py`). Customer cars in a round carry the badge of a brand that makes
+that car in the chosen class, and the map shows the brands of each class.
 
-| Inspiration | Candidate name |
-| --- | --- |
-| Fiat | Fiasco |
-| Volkswagen | Voltswagen |
-| Renault | Renoodle |
-| BMW | BM Double-U |
-| Mercedes-Benz | Mercedes-Bends |
-| Porsche | Porsh |
-| Ferrari | Ferrargh! |
-| Lamborghini | Lamborweenie |
-| Bugatti | Bug Naughty |
+| Brand | Feel | Tagline | Badge (original drawing) | Classes | Engine profile |
+| --- | --- | --- | --- | --- | --- |
+| Fiasco | Italy-ish | Mostly Italian. Mostly working. | Smoke puff, spark and "F" | Junkers, Everyday | tiny air-cooled twin |
+| Wobbelwerk | Germany-ish | Built to wobble. | Coil spring in a cog | Junkers, Everyday | clattery flat-four |
+| Renoodle | France-ish | Joie de vroom. | Noodle tied in a knot | Junkers, Everyday | breathy small four |
+| Bayerbolt | Bavaria-ish | Precisely too fast. | Lightning bolt in a hexagon | Everyday, Classics, Sports | straight-six with a bark |
+| Baronstahl | Germany-ish | Engineered for monocles. | Monocle on a chain | Classics, Sports | refined V8 murmur |
+| Schnellwerk | Germany-ish | Rear-engined. Forward-thinking. | Running hare | Sports | air-cooled flat-six howl |
+| Furore | Italy-ish | Passion. Volume. Paperwork. | Erupting volcano in a triangle | Sports, Hypercars | screaming V12 |
+| Lamborweenie | Italy-ish | Low. Loud. Long. | Dachshund in a stretched lozenge | Hypercars | shrieking V12 |
+| Bellavelo | Italy-ish | Beautiful when running. | Swallow | Classics | rorty twin-cam four |
+| Fumble | USA-ish | Built Fumble-tough. | Upside-down (unlucky) horseshoe | Junkers, Everyday, Muscle | lazy V8, backfires |
+| Chevroloco | USA-ish | Loco motion. | Spiral | Muscle | big-block V8 |
+| Brikk | Sweden-ish | Safely square. | Stacked bricks | Everyday, Classics | five-cylinder warble |
 
-**(proposal) Naming risk note for a commercial release.** Some candidates sit very close to real
-trademarks, and parody protection for product names is uncertain. "BM Double-U" spells out BMW,
-"Porsh" sounds identical to Porsche, "Mercedes-Bends" keeps the full word "Mercedes", and
-Volkswagen itself used "Voltswagen" publicly in 2021. Safer patterns change the core word
-(Fiasco, Renoodle and Lamborweenie already do). Claude can propose alternatives, but the final
-names and any legal review are the user's decision. Badges and logos must be original drawings,
-not modified real logos.
+Model names in the round today: Fiasco Pandemonio, Wobbelwerk Puddel, Renoodle Le Wiggle and
+Fumble Rustbucket (bubble car); Fumble Stampede and Chevroloco Thunderhog (coupe). The company
+car is the **Fiasco Bambino** in the lore, but it wears only the team's "LOOSE NUTS!" door art
+and a hex-nut badge.
+
+**Naming and logo risk (for the user's decision; not legal advice).** Names that change the
+core word read as parody rather than imitation: Fiasco, Wobbelwerk, Renoodle, Baronstahl,
+Schnellwerk, Furore, Bellavelo, Fumble and Brikk. Closer ones to review before any commercial
+use:
+
+- **Chevroloco** keeps "Chevro" and **Lamborweenie** keeps "Lambor" from real marques.
+- **Bayerbolt** echoes "Bayerische" (BMW) and the Bayer company; its bolt badge was kept away
+  from Opel's ringed horizontal bolt (vertical bolt, hexagon, no ring).
+- **Wobbelwerk:** its first badge (a W in a blue circle) looked too much like a well-known
+  roundel and was redrawn as a coil spring in a teal cog without any letter.
+- **Lamborweenie**'s black-and-gold scheme recalls a real marque's colours; the dachshund and
+  lozenge keep the shape distinct.
+
+Earlier brainstorm names (Voltswagen, BM Double-U, Mercedes-Bends, Porsh, Ferrargh!, Bug
+Naughty) were dropped from the provisional list because they sit closest to real trademarks.
 
 ## Music: retro-funk identity
 
@@ -106,13 +149,13 @@ not modified real logos.
 
   All three are Suno v6, style influence 0.84, weirdness 0.38–0.44, about 224 s long. The full
   style prompts are in the Suno library.
-- The user asked for "our selected retro funk soundtrack" on the mission map during navigation
-  and travel. **Which track is selected has not been confirmed.** (proposal) Turbo Tunes for
-  map and travel (it comes first in the playlist and is the calmest); the faster two could suit
-  rounds and the final 30 seconds.
+- **Mission map and travel: Turbo Tunes (120 BPM)**, confirmed by the user on 2026-12-06 and
+  built in (one Suno download credit spent, as authorised). (proposal) The faster two could
+  suit rounds and the final 30 seconds.
 - Downloading a track costs one suno.com download credit, which needs the user's approval each time.
-- No music is in the game yet. The first OGG requires the `custom/` override resolver
-  ([assets/README.md](../assets/README.md), guideline 3).
+- In the game: `assets/audio/template_music_map.ogg` (trimmed to 222 s with a 1.6 s fade so
+  it loops cleanly, OGG Vorbis q5), loaded through the `custom/` override resolver
+  ([assets/README.md](../assets/README.md)); `custom/audio/music_map.ogg` replaces it.
 
 ## Audio budget rules
 

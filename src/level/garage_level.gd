@@ -287,6 +287,12 @@ func _build_exterior() -> void:
 	model("prop_street_lamp", Vector3(-13.8, 0, -4.7), Vector3(0, 90, 0))
 	model("prop_street_lamp", Vector3(12.0, 0, -4.7), Vector3(0, -90, 0))
 	model("prop_hydrant", Vector3(-10.0, 0, 0.6))
+	# the team's company car, parked outside while they work
+	var company := CompanyCar.new()
+	company.name = "CompanyCar"
+	company.position = Vector3(-12.7, 0, 0.9)
+	company.rotation_degrees = Vector3(0, 72, 0)
+	add_child(company)
 	for zc in [-4.65, 0.05]:
 		model("prop_cone", Vector3(-9.0, 0, zc), Vector3(0, 30, 0))
 		model("prop_cone", Vector3(9.15, 0, zc), Vector3(0, -20, 0))

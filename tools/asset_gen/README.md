@@ -58,6 +58,26 @@ python3 game_props.py ../../assets/models
 python3 characters.py ../../assets/models player_a player_b
 ```
 
+Little Yellow Car phase: the team's company car (`car_company.glb`: body, four wheels,
+roof rack; the "LOOSE NUTS!" door art is a decal, not geometry) and the mission-map
+props (six destination buildings, two house styles, a round tree):
+
+```bash
+python3 company_car.py ../../assets/models
+```
+
+```bash
+python3 map_props.py ../../assets/models
+```
+
+2D graphics (PNG, `template_` fallbacks for the `custom/` override resolver): the door
+art and the twelve fictional brand badges. Needs Pillow and the Inter Black font
+(Debian/Ubuntu package `fonts-inter`; the path is set at the top of the script):
+
+```bash
+python3 graphics.py ../../assets/graphics
+```
+
 A single prop can be rebuilt by name, e.g. `python3 props.py ../../assets/models lift`.
 Then open or re-import the project in Godot.
 

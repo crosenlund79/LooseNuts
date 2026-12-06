@@ -7,8 +7,8 @@ extends CharacterBody3D
 enum Mode { AUTOPILOT, PARKED, DRIVEN, LIFT, LEAVING }
 
 const MODELS := {
-	"bubble": {"file": "car_bubble", "length": 2.95, "width": 1.9, "paint": "paint_teal", "wheel_r": 0.34, "body_y": 0.34},
-	"coupe": {"file": "car_coupe", "length": 3.5, "width": 1.92, "paint": "paint_red", "wheel_r": 0.36, "body_y": 0.35},
+	"bubble": {"file": "car_bubble", "length": 2.95, "width": 1.9, "paint": "paint_teal", "wheel_r": 0.34, "body_y": 0.34, "badge": Vector3(0.8, 0.8, -0.12)},
+	"coupe": {"file": "car_coupe", "length": 3.5, "width": 1.92, "paint": "paint_red", "wheel_r": 0.36, "body_y": 0.35, "badge": Vector3(0.8, 0.68, -0.35)},
 }
 const PAINTS := {
 	"bubble": [Color("36c3c9"), Color("ffcf3a"), Color("ff7fae"), Color("9be15d"), Color("b58cff")],
@@ -18,6 +18,8 @@ const PAINTS := {
 const AUTO_SPEED := 4.2
 
 var kind := "bubble"
+## Fictional manufacturer (BrandCatalog entry); may be empty.
+var brand := {}
 var length := 2.95
 var width := 1.9
 var job: ServiceJob
@@ -48,9 +50,10 @@ var _prev_speed := 0.0
 var _shape: CollisionShape3D
 
 
-func setup(car_kind: String, paint: Color, service: ServiceJob) -> void:
+func setup(car_kind: String, paint: Color, service: ServiceJob, maker := {}) -> void:
 	kind = car_kind
 	job = service
+	brand = maker
 	var spec: Dictionary = MODELS[kind]
 	length = spec["length"]
 	width = spec["width"]
@@ -82,6 +85,13 @@ func setup(car_kind: String, paint: Color, service: ServiceJob) -> void:
 	if bonnet:
 		bonnet.rotation_degrees.x = 0.0
 	_repaint(m, spec["paint"], paint)
+	if not brand.is_empty() and _body:
+		var metas: Array = _body.find_children("*", "MeshInstance3D", true, false)
+		if _body is MeshInstance3D:
+			metas.append(_body)
+		for mi in metas:
+			(mi as MeshInstance3D).layers |= CompanyCar.DOOR_LAYER
+		CompanyCar.add_door_decals(_body, BrandCatalog.logo(brand["id"]), spec["badge"], Vector2(0.46, 0.46))
 	set_mode(Mode.AUTOPILOT)
 	rotation.y = yaw
 

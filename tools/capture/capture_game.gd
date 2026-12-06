@@ -2,7 +2,8 @@ extends SceneTree
 ## Screenshot tool for the playable game (not part of the game).  Stages a
 ## representative moment, lets it run briefly and saves the window.
 ## godot --path . --fixed-fps 60 --resolution 1920x1080 -s res://tools/capture/capture_game.gd -- <out.png> <stage> [frames]
-## stages: start | busy | slip | end | deliver
+## stages: start | busy | slip | end | deliver; prefix "ctx_" (e.g. ctx_busy,
+## ctx_end) to stage it as a mission-map job with branded customer cars
 
 var game: LooseNutsGame
 
@@ -15,11 +16,18 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out: String = a[0]
 	var stage: String = a[1] if a.size() > 1 else "busy"
+	var ctx := stage.begins_with("ctx_")
+	stage = stage.trim_prefix("ctx_")
 	var frames := int(a[2]) if a.size() > 2 else 30
 	var cfg := (load("res://config/round_config.tres") as RoundConfig).duplicate() as RoundConfig
 	cfg.rng_seed = 7
 	game = (load("res://scenes/game.tscn") as PackedScene).instantiate()
 	game.config = cfg
+	if ctx:
+		var pc := load("res://config/progression.tres") as ProgressionConfig
+		game.context = RoundContext.from_defs(pc.destination("downtown"), pc.vehicle_class("muscle"))
+		game.context.previous_best = 300
+		game.context.result = {"new_best": true, "stars_gained": 1, "unlocked": ["d:pitstop"], "score": 400, "stars": 2}
 	get_root().add_child(game)
 	await process_frame
 	match stage:
@@ -44,7 +52,7 @@ func _run() -> void:
 
 func _car(id: int, kind: String, paint: Color, pos: Vector3, yaw := PI * 0.5) -> Vehicle:
 	var v := Vehicle.new()
-	v.setup(kind, paint, ServiceJob.new(id))
+	v.setup(kind, paint, ServiceJob.new(id), BrandCatalog.pick_for_kind(kind, RandomNumberGenerator.new(), ""))
 	v.fx = game.fx
 	game.world.add_child(v)
 	v.global_position = pos

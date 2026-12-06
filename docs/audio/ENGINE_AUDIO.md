@@ -1,7 +1,9 @@
 # Engine audio: generation methodology and log
 
-**Status:** methodology agreed by the user (2026-12-05) for the company-car pilot. **No engine
-audio has been generated yet** (see the log). Use this procedure for every vehicle class, so
+**Status:** methodology agreed by the user (2026-12-05); pilot approved on 2026-12-06 (max six
+generations, hard cap 1,500 credits). **No engine audio has been generated yet**: the API key's
+own quota still blocks the first request (see the log). The Godot side is built and waits for
+the clips (`src/audio/engine_sound.gd`); until they exist the company car is silent. Use this procedure for every vehicle class, so
 that all engines sound like one game.
 
 ## Agreed method (the user's specification)
@@ -54,15 +56,20 @@ Settings: `duration_seconds: 22`, `prompt_influence: 0.6`.
 1. Keep the raw recording as the source of truth (for example
    `assets/audio/source/company_car_engine_take1.mp3`) and note its generation number.
 2. Find the segment boundaries by listening and by an RMS/pitch envelope (ffmpeg), then cut:
-   - `template_engine_company_start.ogg`: starter, catch and flare (one-shot)
-   - `template_engine_company_rev.ogg`: one throttle blip (one-shot)
-   - `template_engine_company_idle.ogg`: idle loop (cut on matching waveform phase, short crossfade)
-   - `template_engine_company_drive.ogg`: steady low-speed driving loop
+   - `assets/audio/engine/template_company_start.ogg`: starter, catch and flare (one-shot)
+   - `assets/audio/engine/template_company_rev.ogg`: one throttle blip (one-shot)
+   - `assets/audio/engine/template_company_idle.ogg`: idle loop (cut on matching waveform phase, short crossfade)
+   - `assets/audio/engine/template_company_drive.ogg`: steady low-speed driving loop
+
+   Users override them with `custom/audio/engine/company_<clip>.ogg` (logical name
+   `engine/company_<clip>`).
 3. If a loop can't be cut cleanly, spend one extra generation on a matching loopable idle or
    drive clip, with the same prompt wording and the `loop` option if the model offers it.
-4. In Godot, an engine-sound component crossfades idle ↔ drive by speed, pitch-scales within
-   about ±15 %, and plays the start and rev one-shots on events. Files load through the
-   `custom/` override resolver, so the user can replace them.
+4. In Godot, `EngineSound` (built) crossfades idle ↔ drive with an equal-power curve driven by
+   the car's speed, pitch-scales from 0.9 to 1.15, and plays the start and rev one-shots on
+   events (the map plays start + rev when a job begins). Files load through the `custom/`
+   override resolver, so the user can replace them. Missing clips mean silence plus one
+   warning per clip, never an error.
 
 ## Reusing this for other vehicle classes
 
@@ -79,3 +86,7 @@ lumpy burble" (American Muscle) or "a high-revving mid-engine V12 hypercar, shri
 | — | 2026-12-05 | Pilot prompt above | 22 s | Rejected: `quota_exceeded` (API key had 35 credits; 242 required) | 0 |
 
 **Generations used: 0 of 6. Credits used: 0 of 1,500.**
+| — | 2026-12-06 | Pilot prompt above (retried twice after the pilot was approved) | 22 s | Rejected: `quota_exceeded` (API key had 13 credits; 242 required). Account usage unchanged at 32,237 | 0 |
+
+**Pilot consumption so far:** 0 generations of 6, 0 credits of 1,500. Next step once the key's
+limit is raised: run the pilot prompt once (242 credits) and follow "Planned processing".

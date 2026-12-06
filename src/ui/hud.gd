@@ -39,6 +39,8 @@ func _draw() -> void:
 	var k := size.y / 1080.0
 	var cx := size.x * 0.5
 	_top_panel(cx, k)
+	if game.context:
+		_job_chip(cx, k)
 	for i in game.mechanics.size():
 		_player_tag(i, k)
 	if _round_t < 1.6 and game.phase == LooseNutsGame.Phase.PLAYING:
@@ -87,6 +89,27 @@ func _top_panel(cx: float, k: float) -> void:
 		var on := r.score >= th[i]
 		var sc := Vector2(rect.position.x + w * 0.5 + (i - 1) * 46.0 * k, rect.end.y - 14.0 * k)
 		Icons.draw(self, "star" if on else "star_empty", sc, 36.0 * k, Color(1.0, 0.82, 0.15) if on else Color(0.55, 0.55, 0.6))
+
+
+## Which job this is, and an honest note that the interior is a stand-in.
+func _job_chip(cx: float, k: float) -> void:
+	var c := game.context
+	var s := "%s  -  %s" % [c.destination_name, c.class_name_text]
+	var fs := int(22 * k)
+	var tag := "placeholder workshop" if c.placeholder_interior else ""
+	var w := Icons.text_width(s, fs) + 40 * k + (Icons.text_width(tag, int(16 * k)) + 30 * k if tag != "" else 0.0)
+	var r := Rect2(Vector2(cx - w * 0.5, 118 * k), Vector2(w, 40 * k))
+	_panel(r, k, Color(0.16, 0.15, 0.2, 0.85))
+	var tx := r.position.x + 20 * k + Icons.text_width(s, fs) * 0.5
+	Icons.text(self, s, Vector2(tx, r.get_center().y), fs, Color(1, 1, 1))
+	if tag != "":
+		var tw := Icons.text_width(tag, int(16 * k)) + 20 * k
+		var tr := Rect2(Vector2(r.end.x - tw - 12 * k, r.position.y + 7 * k), Vector2(tw, 26 * k))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.6, 0.2)
+		sb.set_corner_radius_all(int(8 * k))
+		draw_style_box(sb, tr)
+		Icons.text(self, tag, tr.get_center(), int(16 * k), Color(1, 1, 1))
 
 
 func _player_tag(i: int, k: float) -> void:
@@ -153,6 +176,9 @@ func _results(k: float) -> void:
 		Icons.draw(self, "star" if on else "star_empty", Vector2(cx + (i - 1) * 120.0 * k, rect.position.y + 340.0 * k), s, Color(1.0, 0.82, 0.15) if on else Color(0.7, 0.7, 0.74))
 	var verdict: String = ["Customers are... concerned.", "Not bad, grease monkeys!", "Smooth operators!", "Legendary garage!"][stars]
 	Icons.text(self, verdict, Vector2(cx, rect.position.y + 430.0 * k), int(30 * k), Color(0.35, 0.33, 0.4))
+	if game.context:
+		_map_results(rect, cx, k)
+		return
 	if game.end_time > 1.2:
 		var y := rect.end.y - 55.0 * k
 		var a := 0.6 + 0.4 * sin(_t * 5.0)
@@ -163,3 +189,32 @@ func _results(k: float) -> void:
 			Icons.button(self, m.input.glyph_style(), "interact", Vector2(x, y), 20.0 * k, m.input.interact_key_label())
 			x += 60.0 * k
 		Icons.text(self, "to play again", Vector2(x + 110.0 * k, y), int(32 * k), Color(Icons.INK, a))
+
+
+## Results when the round came from the mission map: progress and two choices.
+func _map_results(rect: Rect2, cx: float, k: float) -> void:
+	var res := game.context.result
+	var line := ""
+	if int(res.get("stars_gained", 0)) > 0:
+		line = "New best!  +%d progression star%s" % [int(res["stars_gained"]), "" if int(res["stars_gained"]) == 1 else "s"]
+	elif res.get("new_best", false):
+		line = "New best score!  (no new stars)"
+	elif not res.is_empty():
+		line = "Best here: %d pts. Only improvements earn stars." % game.context.previous_best
+	if line != "":
+		Icons.text(self, line, Vector2(cx, rect.position.y + 478.0 * k), int(26 * k), Color(0.2, 0.55, 0.25) if res.get("new_best", false) else Color(0.4, 0.38, 0.45))
+	if game.end_time <= 1.2:
+		return
+	var y := rect.end.y - 40.0 * k
+	var a := 0.6 + 0.4 * sin(_t * 5.0)
+	var col := Color(Icons.INK, a)
+	var x := cx - 300.0 * k
+	for m in game.mechanics:
+		Icons.button(self, m.input.glyph_style(), "interact", Vector2(x, y), 18.0 * k, m.input.interact_key_label())
+		x += 48.0 * k
+	Icons.text(self, "Back to map", Vector2(x + 70.0 * k, y), int(28 * k), col)
+	x = cx + 70.0 * k
+	for m in game.mechanics:
+		Icons.button(self, m.input.glyph_style(), "pickup", Vector2(x, y), 18.0 * k, m.input.pickup_key_label())
+		x += 48.0 * k
+	Icons.text(self, "Play again", Vector2(x + 64.0 * k, y), int(28 * k), col)

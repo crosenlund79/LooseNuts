@@ -16,10 +16,15 @@ const FOCUS_MAX := Vector2(11.5, 1.0)
 signal round_reset
 signal round_ended
 signal car_delivered(car: Vehicle, points: int)
+## Results screen: a player chose to go back to the mission map (only with a context).
+signal exit_requested
 
 @export var config: RoundConfig
 ## When false (headless tests), no split-screen viewports or UI are built.
 @export var build_views := true
+## Set by the mission map: destination, vehicle class and its car models.
+## Without one, the round is the original standalone first playable.
+var context: RoundContext = null
 
 var round: RoundState
 var queue: CustomerQueue
@@ -44,6 +49,7 @@ var end_time := 0.0
 var refused := {}                 # Mechanic -> seconds of "nope" feedback
 var _focus: Array[Vector3] = []
 var _spawned := 0
+var _exiting := false
 
 
 func _ready() -> void:
@@ -206,9 +212,17 @@ func _physics_process(dt: float) -> void:
 			_check_gate()
 	else:
 		end_time += dt
-		if end_time > 1.2:
+		if end_time > 1.2 and not _exiting:
 			for inp in inputs:
-				if inp.frame.confirm_pressed:
+				if context:
+					if inp.frame.interact_pressed:
+						_exiting = true
+						exit_requested.emit()
+						break
+					if inp.frame.pickup_pressed:
+						reset_round()
+						break
+				elif inp.frame.confirm_pressed:
 					reset_round()
 					break
 	gate.update_gate(cars, dt)
@@ -264,13 +278,14 @@ func _update_queue(dt: float) -> void:
 
 func _spawn_car(id: int) -> Vehicle:
 	var v := Vehicle.new()
-	var kinds := ["bubble", "coupe"]
+	var kinds: Array = Array(context.car_kinds) if context and not context.car_kinds.is_empty() else ["bubble", "coupe"]
 	var kind: String = kinds[rng.randi() % kinds.size()]
+	var brand := BrandCatalog.pick_for_kind(kind, rng, context.class_id if context else "")
 	var paints: Array = Vehicle.PAINTS[kind]
 	var paint: Color = paints[(_spawned * 2 + rng.randi() % 2) % paints.size()]
 	_spawned += 1
 	v.name = "Car%d" % id
-	v.setup(kind, paint, ServiceJob.new(id))
+	v.setup(kind, paint, ServiceJob.new(id), brand)
 	v.fx = fx
 	world.add_child(v)
 	v.global_position = Vector3(Layout.SPAWN_X, 0.0, Layout.LANE_Z)

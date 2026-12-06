@@ -11,42 +11,50 @@ Testing starts with the **first implemented module**, not with speculative start
 
 ## Loose Nuts: running the tests
 
-Framework: the project currently uses a **minimal built-in runner** (`tests/framework/test_case.gd`,
-`tests/run_tests.gd`, GUT-style `assert_*` names) because the GUT vs GdUnit4 choice is
-still open in `docs/PROJECT_BRIEF.md`. Switching later means only renaming the base class
-and asserts.
+Framework: **GUT 9.7.1** (MIT), vendored in `addons/gut/` and configured by `.gutconfig.json`
+(dirs `res://tests/unit` and `res://tests/integration`, prefix `test_`). GUT and the tests
+are excluded from exports.
 
-All tests (unit + integration), headless, about 5 seconds:
+After a fresh clone, import once so `class_name` scripts are registered:
 
 ```bash
 godot --headless --path . --import
 ```
 
-```bash
-godot --headless --path . --fixed-fps 60 -s res://tests/run_tests.gd
-```
-
-Only some files:
+All tests (unit + integration), headless, about 10 seconds after import:
 
 ```bash
-godot --headless --path . --fixed-fps 60 -s res://tests/run_tests.gd -- res://tests/integration/test_service_flow.gd
+godot --headless --path . --fixed-fps 60 -s addons/gut/gut_cmdln.gd
 ```
 
-The import step is needed once after a fresh clone, so that `class_name` scripts are
-registered. The runner exits with code 1 if any test fails.
+One file (a name fragment of the script):
 
-- `tests/unit/`: pure logic (round timer/score/stars, service steps, customer queue,
-  driving maths, slip rules, device assignment and input edges, lift alignment).
+```bash
+godot --headless --path . --fixed-fps 60 -s addons/gut/gut_cmdln.gd -gselect=test_progression
+```
+
+GUT exits with code 1 if any test fails. It also counts unexpected engine errors as failures;
+tests that provoke errors on purpose mark them handled (`get_errors()`) and use
+`assert_push_warning`.
+
+- `tests/unit/`: pure logic: round timer/score/stars, service steps, customer queue,
+  driving maths, slip rules, device assignment and input edges, lift alignment, the
+  `custom/` asset resolver (precedence, invalid/missing fallback, PNG/OGG/WAV, root
+  selection, with fixtures in `tests/fixtures/`), progression (thresholds, best-only
+  stars, unlocks, never-blocking repair, save round-trip and corrupt saves), map
+  navigation, the brand catalogue and the engine-sound mixer.
 - `tests/integration/`: the real game scene without split-screen views. Scripted bots
   (`TestBot`) press buttons and move sticks through `PlayerInput.override`, the same
   path controller input takes. Covered: the full service procedure, two players working
   in parallel on shared car progress, the customer queue (no overlap, no deadlock),
   gate refusal of unfinished cars, scoring exactly once, round end, freeze and restart,
   simulated joypad/keyboard events routed to the right player, slipping and recovery,
-  and lift safety.
+  and lift safety. The app flow: map → job → round → results → map, with the result
+  recorded and saved, and "Play again" staying in the same job; mission-map driving,
+  locked destinations and start rules.
 
 **Not covered by automation:** real physical controllers (headless Godot sees no
-joypads; events are injected instead), frame rate on real GPUs, and anything about feel.
+joypads; events are injected instead), frame rate on real GPUs, audio, and anything about feel.
 
 ## Manual checklist (feel and presentation)
 
@@ -62,3 +70,12 @@ Run with two real controllers plugged in before starting the game:
 - [ ] Delivery feels rewarding (confetti, +100, driver hops out and cheers).
 - [ ] Results screen: stars animate; A / Start (either player) restarts cleanly.
 - [ ] Frame rate stays smooth in split-screen on the target PC.
+
+Mission map:
+
+- [ ] The yellow company car reads as the team's car (doors, roof rack, worn charm) and its driving looks playful (bounce, wheels, lean).
+- [ ] Left / Right drives to the next open garage; a locked one shows its star requirement; Up / Down changes the vehicle class.
+- [ ] Locked and "No cars yet" classes are clear; the placeholder-workshop tag is visible on every destination.
+- [ ] After a round, "Back to map" returns to the same garage, new stars are announced and newly opened places/classes are named.
+- [ ] Progress survives quitting and restarting the game.
+- [ ] Turbo Tunes plays on the map and loops without a click; the map frame rate is smooth on the target PC.

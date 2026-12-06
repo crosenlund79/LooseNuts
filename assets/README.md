@@ -1,6 +1,21 @@
 # Replaceable graphics and audio — runtime override contract
 
-**Approved behavior: Option B.** Users must be able to replace Claude-created graphics/audio by dropping files into one documented folder, **including next to an exported Windows/Linux game, without rebuilding**. The game must keep working when an override is absent or invalid. This document defines the contract; the starter pack does not include a speculative Godot loader.
+**Approved behavior: Option B.** Users must be able to replace Claude-created graphics/audio by dropping files into one documented folder, **including next to an exported Windows/Linux game, without rebuilding**. The game must keep working when an override is absent or invalid. This document defines the contract.
+
+**Loose Nuts status (2026-12-06): implemented** in `src/assets/asset_resolver.gd`
+(`AssetResolver.shared().get_texture("brands/logo_fiasco")`, `get_audio("music_map")`), with
+tests in `tests/unit/test_asset_resolver.gd`. Supported overrides: PNG; OGG Vorbis and WAV
+(Godot 4.7 loads both at runtime). Assets that use it today:
+
+| Logical name | Fallback | Override |
+| --- | --- | --- |
+| `company_door` | `assets/graphics/template_company_door.png` | `custom/graphics/company_door.png` |
+| `brands/logo_<id>` (12 brands) | `assets/graphics/brands/template_logo_<id>.png` | `custom/graphics/brands/logo_<id>.png` |
+| `music_map` | `assets/audio/template_music_map.ogg` (Turbo Tunes) | `custom/audio/music_map.ogg` |
+| `engine/company_start`, `_rev`, `_idle`, `_drive` | none yet (blocked, see `docs/audio/ENGINE_AUDIO.md`) | `custom/audio/engine/company_<clip>.ogg` |
+
+3D models (`.glb`) and shaders are not overridable (BACKLOG). Exported-build verification:
+see `docs/phase1/NOTES.md`.
 
 ## One override layout
 
