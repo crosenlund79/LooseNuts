@@ -1,5 +1,5 @@
 class_name TestFlow
-extends TestCase
+extends GutTest
 ## End-to-end: the whole oil-change procedure played through the input path.
 
 var g: LooseNutsGame
@@ -31,9 +31,9 @@ static func exit(b: TestBot) -> bool:
 
 
 func test_full_service_procedure_by_one_player() -> void:
-	g = GameFixture.make(tree)
-	var b := TestBot.new(g.mechanics[0], tree)
-	TestBot.new(g.mechanics[1], tree)   # P2 stands still
+	g = GameFixture.make(get_tree())
+	var b := TestBot.new(g.mechanics[0], get_tree())
+	TestBot.new(g.mechanics[1], get_tree())   # P2 stands still
 	var arrived := await b.until(func() -> bool: return _intake_car() != null, 600)
 	assert_true(arrived, "a car rolls into intake and stops")
 	var v := _intake_car()

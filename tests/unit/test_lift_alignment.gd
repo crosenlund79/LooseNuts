@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 
 const C := Vector3(3.5, 0.0, -2.3)
 

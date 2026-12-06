@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 ## Exit gate refuses unfinished cars; round end freezes play and the
 ## controller-friendly restart resets everything.
 
@@ -10,9 +10,9 @@ func after_each() -> void:
 
 
 func test_unfinished_car_is_refused_at_the_gate() -> void:
-	g = GameFixture.make(tree)
-	var b := TestBot.new(g.mechanics[0], tree)
-	TestBot.new(g.mechanics[1], tree)
+	g = GameFixture.make(get_tree())
+	var b := TestBot.new(g.mechanics[0], get_tree())
+	TestBot.new(g.mechanics[1], get_tree())
 	assert_true(await b.until(func() -> bool: return g.car_by_id(g.queue.intake_id) != null and g.car_by_id(g.queue.intake_id).mode == Vehicle.Mode.PARKED, 600))
 	var v := g.car_by_id(g.queue.intake_id)
 	v.job.add_diagnose(1.0)       # scanned, but no oil change
@@ -21,7 +21,7 @@ func test_unfinished_car_is_refused_at_the_gate() -> void:
 	var max_front := -INF
 	b.f.throttle = 1.0
 	for i in 60 * 6:
-		await tree.physics_frame
+		await get_tree().physics_frame
 		max_front = maxf(max_front, v.global_position.x + v.length * 0.5)
 		if v.reject_time > 0.0:
 			rejected[0] = true
@@ -35,9 +35,9 @@ func test_unfinished_car_is_refused_at_the_gate() -> void:
 
 
 func test_round_end_and_restart() -> void:
-	g = GameFixture.make(tree, func(c: RoundConfig) -> void: c.duration = 3.0)
-	var p1 := TestBot.new(g.mechanics[0], tree)
-	var p2 := TestBot.new(g.mechanics[1], tree)
+	g = GameFixture.make(get_tree(), func(c: RoundConfig) -> void: c.duration = 3.0)
+	var p1 := TestBot.new(g.mechanics[0], get_tree())
+	var p2 := TestBot.new(g.mechanics[1], get_tree())
 	var ended := [0]
 	g.round_ended.connect(func() -> void: ended[0] += 1)
 	# make a mess: a spill, a scanner on the floor, some points

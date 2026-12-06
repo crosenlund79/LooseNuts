@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 
 
 func _q() -> CustomerQueue:

@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 ## Customers arrive gradually, queue without overlapping, and the intake
 ## never deadlocks.
 
@@ -26,7 +26,7 @@ func _overlap() -> String:
 
 func _run_checked(frames: int, bad: Array) -> void:
 	for i in frames:
-		await tree.physics_frame
+		await get_tree().physics_frame
 		var o := _overlap()
 		if o != "" and bad.is_empty():
 			bad.append(o)
@@ -35,12 +35,12 @@ func _run_checked(frames: int, bad: Array) -> void:
 
 
 func test_starts_empty_and_fills_without_overlap() -> void:
-	g = GameFixture.make(tree, func(c: RoundConfig) -> void:
+	g = GameFixture.make(get_tree(), func(c: RoundConfig) -> void:
 		c.first_arrival_delay = 1.0
 		c.arrival_interval = 1.5)
-	TestBot.new(g.mechanics[0], tree)
-	TestBot.new(g.mechanics[1], tree)
-	await tree.physics_frame
+	TestBot.new(g.mechanics[0], get_tree())
+	TestBot.new(g.mechanics[1], get_tree())
+	await get_tree().physics_frame
 	assert_eq(g.cars.size(), 0, "garage and queue start empty")
 	assert_true(g.round.running, "timer started")
 	var bad := []
@@ -57,11 +57,11 @@ func test_starts_empty_and_fills_without_overlap() -> void:
 
 
 func test_next_car_admitted_after_each_collection() -> void:
-	g = GameFixture.make(tree, func(c: RoundConfig) -> void:
+	g = GameFixture.make(get_tree(), func(c: RoundConfig) -> void:
 		c.first_arrival_delay = 0.5
 		c.arrival_interval = 2.0)
-	var b := TestBot.new(g.mechanics[0], tree)
-	TestBot.new(g.mechanics[1], tree)
+	var b := TestBot.new(g.mechanics[0], get_tree())
+	TestBot.new(g.mechanics[1], get_tree())
 	var bad := []
 	var parked := func() -> Vehicle:
 		var v := g.car_by_id(g.queue.intake_id)

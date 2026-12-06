@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 ## Both mechanics working on the same cars at the same time; progress
 ## belongs to the vehicle, not to whoever started a task.
 
@@ -15,11 +15,11 @@ func _parked_intake() -> Vehicle:
 
 
 func test_parallel_work_and_shared_progress() -> void:
-	g = GameFixture.make(tree, func(c: RoundConfig) -> void:
+	g = GameFixture.make(get_tree(), func(c: RoundConfig) -> void:
 		c.arrival_interval = 3.0
 		c.diagnose_time = 3.0)
-	var p1 := TestBot.new(g.mechanics[0], tree)
-	var p2 := TestBot.new(g.mechanics[1], tree)
+	var p1 := TestBot.new(g.mechanics[0], get_tree())
+	var p2 := TestBot.new(g.mechanics[1], get_tree())
 	assert_true(await p1.until(func() -> bool: return _parked_intake() != null, 600), "first car in intake")
 	var a := _parked_intake()
 

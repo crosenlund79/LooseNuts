@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 
 
 func test_step_order() -> void:

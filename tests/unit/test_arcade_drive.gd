@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 
 
 func test_accelerates_to_top_speed() -> void:

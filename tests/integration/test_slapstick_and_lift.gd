@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 ## Oil spills, cartoon falls with recovery, and lift safety rules.
 
 var g: LooseNutsGame
@@ -9,9 +9,9 @@ func after_each() -> void:
 
 
 func test_running_through_oil_slips_then_recovers() -> void:
-	g = GameFixture.make(tree, func(c: RoundConfig) -> void: c.first_arrival_delay = 999.0)
-	var p1 := TestBot.new(g.mechanics[0], tree)
-	var p2 := TestBot.new(g.mechanics[1], tree)
+	g = GameFixture.make(get_tree(), func(c: RoundConfig) -> void: c.first_arrival_delay = 999.0)
+	var p1 := TestBot.new(g.mechanics[0], get_tree())
+	var p2 := TestBot.new(g.mechanics[1], get_tree())
 	var m := g.mechanics[0]
 	var rng := RandomNumberGenerator.new()
 	g.spills.add_spill(Vector3(0.0, 0, 1.6), rng)
@@ -46,7 +46,7 @@ func test_running_through_oil_slips_then_recovers() -> void:
 			fell[0] = true
 		if done[0]:
 			break
-		await tree.physics_frame
+		await get_tree().physics_frame
 	assert_true(done[0], "walked back across")
 	assert_false(fell[0], "no repeat slip while immune")
 	assert_eq(m.accident_count, 1)
@@ -58,11 +58,11 @@ func test_running_through_oil_slips_then_recovers() -> void:
 
 
 func test_oil_change_can_spill() -> void:
-	g = GameFixture.make(tree, func(c: RoundConfig) -> void:
+	g = GameFixture.make(get_tree(), func(c: RoundConfig) -> void:
 		c.first_arrival_delay = 999.0
 		c.spill_chance = 1.0
 		c.max_spills = 2)
-	await tree.physics_frame
+	await get_tree().physics_frame
 	var v := g._spawn_car(50)
 	for i in 3:
 		g.on_oil_changed(g.mechanics[0], v)
@@ -74,8 +74,8 @@ func test_oil_change_can_spill() -> void:
 
 
 func test_lift_safety() -> void:
-	g = GameFixture.make(tree, func(c: RoundConfig) -> void: c.first_arrival_delay = 999.0)
-	await tree.physics_frame
+	g = GameFixture.make(get_tree(), func(c: RoundConfig) -> void: c.first_arrival_delay = 999.0)
+	await get_tree().physics_frame
 	var v := g._spawn_car(60)
 	v.global_position = Layout.LIFT_CENTER + Vector3(0.5, 0, 0.3)
 	v.yaw = PI * 0.5 + 0.2
@@ -86,7 +86,7 @@ func test_lift_safety() -> void:
 	v.clear_driver()
 	assert_true(g.lift.try_snap(v), "forgiving snap")
 	for i in 30:
-		await tree.physics_frame
+		await get_tree().physics_frame
 	assert_almost_eq(v.global_position.distance_to(Layout.LIFT_CENTER), 0.0, 0.02)
 	assert_almost_eq(v.yaw, PI * 0.5, 0.01)
 	v.driver = g.mechanics[1]
@@ -95,19 +95,19 @@ func test_lift_safety() -> void:
 	assert_eq(g.lift.press(g.mechanics), "raise")
 	assert_eq(g.lift.press(g.mechanics), "busy")
 	for i in 70:
-		await tree.physics_frame
+		await get_tree().physics_frame
 	assert_eq(g.lift.state, Lift.State.UP)
 	assert_false(v.enterable(), "a raised car cannot be driven")
 	g.mechanics[0].global_position = Layout.LIFT_CENTER + Vector3(0.8, 0, 0.4)
-	await tree.physics_frame
+	await get_tree().physics_frame
 	assert_eq(g.lift.press(g.mechanics), "blocked_under", "not with a mechanic underneath")
 	for i in 30:
-		await tree.physics_frame
+		await get_tree().physics_frame
 	assert_eq(g.lift.state, Lift.State.UP, "stayed up")
 	g.mechanics[0].global_position = Layout.MECH_SPAWNS[0]
-	await tree.physics_frame
+	await get_tree().physics_frame
 	assert_eq(g.lift.press(g.mechanics), "lower")
 	for i in 70:
-		await tree.physics_frame
+		await get_tree().physics_frame
 	assert_eq(g.lift.state, Lift.State.DOWN)
 	assert_true(v.enterable())

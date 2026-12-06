@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 
 
 func test_slips_only_when_fast_in_oil_and_not_immune() -> void:

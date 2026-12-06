@@ -1,4 +1,4 @@
-extends TestCase
+extends GutTest
 ## Two players, two devices: simulated joypad and keyboard events reach only
 ## the player they belong to.  (No physical controllers are available here.)
 
@@ -48,13 +48,13 @@ func _move(frames: int) -> Array:
 	var start := [g.mechanics[0].global_position, g.mechanics[1].global_position]
 	Input.flush_buffered_events()
 	for i in frames:
-		await tree.physics_frame
+		await get_tree().physics_frame
 	return [g.mechanics[0].global_position - start[0], g.mechanics[1].global_position - start[1]]
 
 
 func test_each_controller_moves_its_own_mechanic() -> void:
-	g = GameFixture.make(tree, func(c: RoundConfig) -> void: c.first_arrival_delay = 999.0)
-	await tree.physics_frame
+	g = GameFixture.make(get_tree(), func(c: RoundConfig) -> void: c.first_arrival_delay = 999.0)
+	await get_tree().physics_frame
 	g.inputs[0].joy_device = 0
 	g.inputs[1].joy_device = 1
 	_joy_axis(0, JOY_AXIS_LEFT_X, 1.0)
@@ -80,8 +80,8 @@ func test_each_controller_moves_its_own_mechanic() -> void:
 
 
 func test_keyboard_fallback_for_both_players() -> void:
-	g = GameFixture.make(tree, func(c: RoundConfig) -> void: c.first_arrival_delay = 999.0)
-	await tree.physics_frame
+	g = GameFixture.make(get_tree(), func(c: RoundConfig) -> void: c.first_arrival_delay = 999.0)
+	await get_tree().physics_frame
 	g.inputs[0].joy_device = -1
 	g.inputs[1].joy_device = -1
 	_key(KEY_A, true)
