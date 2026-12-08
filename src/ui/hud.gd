@@ -208,6 +208,14 @@ func _map_results(rect: Rect2, cx: float, k: float) -> void:
 	var y := rect.end.y - 40.0 * k
 	var a := 0.6 + 0.4 * sin(_t * 5.0)
 	var col := Color(Icons.INK, a)
+	if game.keyboard_test:
+		# Keyboard-only Test Mode: show which choice Enter activates (Tab moves it)
+		var fr := Rect2(Vector2(cx - 320.0 * k, y - 26.0 * k), Vector2(300.0 * k, 52.0 * k)) if game.result_focus == 0 else Rect2(Vector2(cx + 50.0 * k, y - 26.0 * k), Vector2(270.0 * k, 52.0 * k))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.86, 0.35, 0.9)
+		sb.set_corner_radius_all(int(12 * k))
+		draw_style_box(sb, fr)
+		Icons.text(self, "Tab: switch   Enter: select", Vector2(cx, rect.end.y + 26.0 * k), int(20 * k), Color(1, 1, 1), int(4 * k))
 	var x := cx - 300.0 * k
 	for m in game.mechanics:
 		Icons.button(self, m.input.glyph_style(), "interact", Vector2(x, y), 18.0 * k, m.input.interact_key_label())

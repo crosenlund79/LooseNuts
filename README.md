@@ -57,6 +57,12 @@ A round lasts 5 minutes. Stars at 200 / 400 / 600 points (provisional; set in
 | Map: drive to a garage / choose class | Left stick or D-pad | A D / W S | Left Right / Up Down |
 | Map: start job | **A** / Cross | E | Enter |
 | Results after a map job: back to map / play again | **A** / **X** | E / Q | Enter / / |
+| Pause / settings (main scene) | — | Esc or P | Esc or P |
+
+**Keyboard-only Test Mode** (development / playtest utility for streaming clients): switch it
+on in the Esc menu. It adds F as a second Use key for player 1, Tab shortcuts on the map and
+results screens, and an adjustable keyboard steering sensitivity. Full layout:
+[docs/KEYBOARD_TEST_MODE.md](docs/KEYBOARD_TEST_MODE.md).
 
 Controllers are assigned in connection order: the first controller goes to player 1,
 the second to player 2. A player without a controller uses their keyboard keys,

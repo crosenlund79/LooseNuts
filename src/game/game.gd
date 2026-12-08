@@ -50,6 +50,12 @@ var refused := {}                 # Mechanic -> seconds of "nope" feedback
 var _focus: Array[Vector3] = []
 var _spawned := 0
 var _exiting := false
+## Keyboard-only Test Mode (set by the app): on the map results screen,
+## Tab / Shift+Tab move the focus between the two choices and any "use"
+## press (E, F, Enter, A) activates the focused one.
+var keyboard_test := false
+## 0 = back to map (default, as before), 1 = play again.
+var result_focus := 0
 
 
 func _ready() -> void:
@@ -178,6 +184,7 @@ func reset_round() -> void:
 	for i in mechanics.size():
 		mechanics[i].reset(Layout.MECH_SPAWNS[i])
 		_focus[i] = Layout.MECH_SPAWNS[i]
+	result_focus = 0
 	queue.reset()
 	refused.clear()
 	if config.rng_seed != 0:
@@ -216,8 +223,10 @@ func _physics_process(dt: float) -> void:
 			for inp in inputs:
 				if context:
 					if inp.frame.interact_pressed:
-						_exiting = true
-						exit_requested.emit()
+						if keyboard_test and result_focus == 1:
+							reset_round()
+						else:
+							leave_to_map()
 						break
 					if inp.frame.pickup_pressed:
 						reset_round()
@@ -229,6 +238,27 @@ func _physics_process(dt: float) -> void:
 	_cleanup_cars()
 	if level.accident_label:
 		level.accident_label.text = str(int(since_accident))
+
+
+## Ask the app to return to the mission map (once).
+func leave_to_map() -> void:
+	if _exiting:
+		return
+	_exiting = true
+	exit_requested.emit()
+
+
+func is_leaving() -> bool:
+	return _exiting
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if not keyboard_test or context == null or phase != Phase.ENDED or k == null or not k.pressed:
+		return
+	if k.physical_keycode == KEY_TAB or k.keycode == KEY_TAB:
+		result_focus = 1 - result_focus
+		get_viewport().set_input_as_handled()
 
 
 func _process(dt: float) -> void:

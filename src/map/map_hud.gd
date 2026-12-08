@@ -176,7 +176,9 @@ func _job_panel(k: float, fade: float) -> void:
 	Icons.button(self, style, "interact", go.position + Vector2(44 * k, 38 * k), 22 * k, map.inputs[0].interact_key_label() if not map.inputs.is_empty() else "E")
 	Icons.text(self, "Start job" if ok else ("Driving..." if not map.arrived() else "Locked"), go.get_center() + Vector2(30 * k, -2 * k), int(32 * k), Color(1, 1, 1), int(5 * k))
 	# controls strip
-	var hint := "Left / Right: drive to a garage      Up / Down: choose vehicle class"
+	var hint := "Left / Right: drive to a garage      Up / Down: choose vehicle class      Esc: settings"
+	if map.keyboard_test:
+		hint = "Left / Right: drive      Up / Down or Tab: vehicle class      E, F or Enter: start      Esc: settings"
 	var hw := Icons.text_width(hint, int(22 * k)) + 50 * k
 	var hr := Rect2(Vector2(size.x * 0.5 - hw * 0.5, rect.position.y - 60 * k), Vector2(hw, 44 * k))
 	_panel(hr, k, Color(0.16, 0.15, 0.2, 0.8))

@@ -26,6 +26,9 @@ var camera: Camera3D
 var hud: MapHud
 var music: AudioStreamPlayer
 var inputs: Array[PlayerInput] = []
+## Keyboard-only Test Mode (set by the app): Tab / Shift+Tab cycle the
+## vehicle class; Enter (player 2's "use") already starts the job.
+var keyboard_test := false
 var assigner: DeviceAssigner
 ## The round we just came back from (for the results banner), may be null.
 var arrival: RoundContext = null
@@ -141,6 +144,15 @@ func _process(dt: float) -> void:
 
 func arrived() -> bool:
 	return absf(target_offset - car_offset) < 0.05 and absf(car_speed) < 0.1
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if not keyboard_test or leaving or k == null or not k.pressed:
+		return
+	if k.physical_keycode == KEY_TAB or k.keycode == KEY_TAB:
+		press_class(-1 if k.shift_pressed else 1)
+		get_viewport().set_input_as_handled()
 
 
 func _read_input(dt: float) -> void:

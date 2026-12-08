@@ -13,6 +13,13 @@ var joy_device := -1            # -1 = no controller assigned
 var keys := Keys.WASD
 ## When set, used instead of the devices (tests and bots).
 var override: InputFrame = null
+## Keyboard-only Test Mode (see GameSettings): F is an extra "use" key for
+## the WASD player, and held direction keys ramp up over keyboard_ramp_time
+## seconds (0 = instant, the normal keyboard feel).
+var keyboard_test := false
+var keyboard_ramp_time := 0.0
+var _kb_move := Vector2.ZERO
+var _last_poll_us := 0
 
 var frame := InputFrame.new()
 var _prev := InputFrame.new()
@@ -23,13 +30,20 @@ func _init(player_index := 0, key_scheme := Keys.WASD) -> void:
 	keys = key_scheme
 
 
-func poll() -> InputFrame:
+## dt < 0: measured from the previous poll (only used for keyboard smoothing).
+func poll(dt := -1.0) -> InputFrame:
+	var now := Time.get_ticks_usec()
+	if dt < 0.0:
+		dt = clampf(float(now - _last_poll_us) / 1000000.0, 0.0, 0.1) if _last_poll_us > 0 else 0.0
+	_last_poll_us = now
 	_prev.copy_held_from(frame)
 	var f := InputFrame.new()
 	if override:
 		f.copy_held_from(override)
 	else:
 		_read_keyboard(f)
+		if keyboard_test:
+			_smooth_keyboard(f, dt)
 		if joy_device >= 0:
 			_read_joypad(f)
 	f.move = _deadzone(f.move)
@@ -38,6 +52,26 @@ func poll() -> InputFrame:
 	f.confirm_pressed = f.confirm and not _prev.confirm
 	frame = f
 	return f
+
+
+## After a pause or menu: take the keys held right now as the baseline, so a
+## key still down from the menu doesn't count as a fresh press.
+func resync() -> void:
+	poll()
+	frame.interact_pressed = false
+	frame.pickup_pressed = false
+	frame.confirm_pressed = false
+
+
+func _smooth_keyboard(f: InputFrame, dt: float) -> void:
+	var target := f.move
+	if keyboard_ramp_time <= 0.0:
+		_kb_move = target
+	else:
+		_kb_move = _kb_move.move_toward(target, dt / keyboard_ramp_time)
+	f.move = _kb_move
+	f.throttle = maxf(0.0, -_kb_move.y)
+	f.brake = maxf(0.0, _kb_move.y)
 
 
 static func _deadzone(v: Vector2) -> Vector2:
@@ -51,6 +85,13 @@ func _key(k: Key) -> bool:
 	return Input.is_physical_key_pressed(k)
 
 
+func apply_settings(s: GameSettings) -> void:
+	keyboard_test = s.keyboard_test_mode
+	keyboard_ramp_time = s.ramp_time()
+	if not keyboard_test:
+		_kb_move = Vector2.ZERO
+
+
 func _read_keyboard(f: InputFrame) -> void:
 	var up: bool
 	var down: bool
@@ -61,7 +102,7 @@ func _read_keyboard(f: InputFrame) -> void:
 		down = _key(KEY_S)
 		left = _key(KEY_A)
 		right = _key(KEY_D)
-		f.interact = _key(KEY_E) or _key(KEY_SPACE)
+		f.interact = _key(KEY_E) or _key(KEY_SPACE) or (keyboard_test and _key(KEY_F))
 		f.pickup = _key(KEY_Q)
 		f.confirm = f.interact
 	else:

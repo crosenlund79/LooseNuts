@@ -42,7 +42,8 @@ tests that provoke errors on purpose mark them handled (`get_errors()`) and use
   `custom/` asset resolver (precedence, invalid/missing fallback, PNG/OGG/WAV, root
   selection, with fixtures in `tests/fixtures/`), progression (thresholds, best-only
   stars, unlocks, never-blocking repair, save round-trip and corrupt saves), map
-  navigation, the brand catalogue and the engine-sound mixer.
+  navigation, the brand catalogue, the engine-sound mixer, and the Keyboard-only Test
+  Mode (settings persistence, F alias, key smoothing, resync after the menu).
 - `tests/integration/`: the real game scene without split-screen views. Scripted bots
   (`TestBot`) press buttons and move sticks through `PlayerInput.override`, the same
   path controller input takes. Covered: the full service procedure, two players working
@@ -51,7 +52,9 @@ tests that provoke errors on purpose mark them handled (`get_errors()`) and use
   simulated joypad/keyboard events routed to the right player, slipping and recovery,
   and lift safety. The app flow: map → job → round → results → map, with the result
   recorded and saved, and "Play again" staying in the same job; mission-map driving,
-  locked destinations and start rules.
+  locked destinations and start rules. The Keyboard-only Test Mode in the full app: Esc /
+  Tab / Enter in the settings menu with pause, persistence across restarts, Tab on the map
+  and results screens, and leaving a round from the menu unscored.
 
 **Not covered by automation:** real physical controllers (headless Godot sees no
 joypads; events are injected instead), frame rate on real GPUs, audio, and anything about feel.
@@ -79,3 +82,10 @@ Mission map:
 - [ ] After a round, "Back to map" returns to the same garage, new stars are announced and newly opened places/classes are named.
 - [ ] Progress survives quitting and restarting the game.
 - [ ] Turbo Tunes plays on the map and loops without a click; the map frame rate is smooth on the target PC.
+
+Keyboard-only Test Mode (on the streaming client it is meant for):
+
+- [ ] Esc (or P) opens the menu; Tab / Shift+Tab / Enter / Left / Right work; nothing needs the mouse.
+- [ ] The mode and sensitivity survive a restart; the purple tag shows while it is on.
+- [ ] F works as Use for player 1; at sensitivity 10 driving feels as before, lower values steer more gently.
+- [ ] Map Tab cycles classes; results Tab + Enter picks "Play again"; Esc in a round pauses the timer.

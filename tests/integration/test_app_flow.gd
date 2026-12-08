@@ -10,6 +10,7 @@ func before_each() -> void:
 	path = OS.get_user_data_dir().path_join("test_app_progress_%d.json" % Time.get_ticks_usec())
 	app = LooseNutsApp.new()
 	app.save_path = path
+	app.settings_path = path + ".cfg"
 	app.build_views = false
 	get_tree().root.add_child(app)
 
@@ -18,7 +19,7 @@ func after_each() -> void:
 	if is_instance_valid(app):
 		app.get_parent().remove_child(app)
 		app.free()
-	for p in [path, path + ".tmp"]:
+	for p in [path, path + ".tmp", path + ".cfg"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 
